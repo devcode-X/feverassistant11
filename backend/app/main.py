@@ -194,7 +194,7 @@ async def triage(
         import traceback
         print("❌ ERROR in /api/triage:")
         print(traceback.format_exc())
-        raise HTTPException(status_code=500, detail=f"Error processing triage request: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error processing triage request")
 
 
 # ------------------- SUMMARY ENDPOINT ------------------- #
@@ -226,7 +226,7 @@ async def get_healthcare_providers(request: ProviderRequest):
     try:
         return get_providers(request)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching providers: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error fetching providers")
 
 
 # ------------------- SESSION & PROVIDER STATUS ------------------- #
@@ -248,18 +248,6 @@ async def get_llm_providers():
     }
 
 
-# ------------------- DEBUG API KEYS ------------------- #
-@app.get("/api/debug/keys")
-async def debug_api_keys():
-    import os
-    env_file_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
-    return {
-        "openai_configured": bool(settings.openai_api_key and settings.openai_api_key not in ["", "your_key_here", "your-api-key"]),
-        "gemini_configured": bool(settings.gemini_api_key and settings.gemini_api_key not in ["", "your_key_here", "your-api-key"]),
-        "env_file_exists": os.path.exists(env_file_path)
-    }
-
-
 # ------------------- TEMPERATURE LOGGING ------------------- #
 @app.post("/api/temperature")
 async def log_temperature(session_id: str, temperature: float, unit: str = "F", notes: str = None, db: Session = Depends(get_db)):
@@ -274,7 +262,7 @@ async def log_temperature(session_id: str, temperature: float, unit: str = "F", 
             "notes": temp_log.notes
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error logging temperature: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error logging temperature")
 
 
 @app.get("/api/temperature/{session_id}")
@@ -294,7 +282,7 @@ async def get_temperature_history_endpoint(session_id: str, db: Session = Depend
             ]
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching temperature history: {str(e)}")
+        raise HTTPException(status_code=500, detail="Error fetching temperature history")
 
 
 # ------------------- NEW BUTTON ENDPOINTS ------------------- #
@@ -312,7 +300,7 @@ async def chat_with_llm(request: ChatRequest):
         response = llm_service.generate_response(messages, messages)
         return {"reply": response}
     except Exception as e:
-        return {"reply": f"⚠️ Error: Could not process request. {str(e)}"}
+        return {"reply": "⚠️ Error: Could not process request."}
 
 
 class LocationRequest(BaseModel):
@@ -338,7 +326,7 @@ async def find_doctor(request: LocationRequest):
         ]
         return {"clinics": clinics}
     except Exception as e:
-        return {"clinics": [], "error": f"Unable to fetch nearby clinics: {str(e)}"}
+        return {"clinics": [], "error": "Unable to fetch nearby clinics"}
 
 
 @app.post("/triage")
@@ -350,7 +338,7 @@ async def triage_simple(request: ChatRequest):
         response = llm_service.generate_response(messages, messages)
         return {"reply": response}
     except Exception as e:
-        return {"reply": f"⚠️ Error: Could not process triage request. {str(e)}"}
+        return {"reply": "⚠️ Error: Could not process triage request."}
 
 
 # ------------------- APP RUNNER ------------------- #
